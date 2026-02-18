@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        Автоматическая генерация номера документа для таблицы documents.
+        Номер документа состоит из текущей даты и порядкового номера, например 20260218_0001.
+        Счётчик номеров обнуляется каждый день.
+        Генерация срабатывает только в том случае, если при вставке записи в таблицу номер документа не указан.
+    -->
+    <changeSet id="document-number-generator" author="VurtsGD">
+        <comment>Служебная таблица и функция для автоматической генерации номера документа</comment>
+        <createTable tableName="doc_number_counter">
+            <column name="id" type="integer">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="current_value" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_reset_date" type="date">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <insert tableName="doc_number_counter">
+            <column name="id" value="1"/>
+            <column name="current_value" value="0"/>
+            <column name="last_reset_date" valueDate="CURRENT_DATE"/>
+        </insert>
+
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION generate_doc_number()
+            RETURNS TEXT AS $$
+            DECLARE
+            today DATE := CURRENT_DATE;
+                prefix TEXT;
+                next_val INTEGER;
+            BEGIN
+                prefix := TO_CHAR(today, 'YYYYMMDD');
+
+            PERFORM pg_advisory_xact_lock(hashtext('doc_counter_global'));
+
+                -- Обновление со сбросом при смене даты
+            UPDATE doc_number_counter
+            SET
+                current_value = CASE
+                                    WHEN last_reset_date != today THEN 1
+                                    ELSE current_value + 1
+                    END,
+                last_reset_date = today
+            WHERE id = 1
+            RETURNING current_value INTO next_val;
+
+            RETURN prefix || '_' || LPAD(next_val::TEXT, 4, '0');
+            END;
+            $$ LANGUAGE plpgsql;
+        </sql>
+
+
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION set_doc_number_trigger_func()
+            RETURNS TRIGGER AS $$
+            BEGIN
+                IF NEW.number IS NULL OR NEW.number = '' THEN
+                    NEW.number := generate_doc_number();
+            END IF;
+            RETURN NEW;
+            END;
+            $$ LANGUAGE plpgsql;
+
+            DROP TRIGGER IF EXISTS trg_set_doc_number ON documents;
+
+            CREATE TRIGGER trg_set_doc_number
+                BEFORE INSERT ON documents
+                FOR EACH ROW
+                EXECUTE FUNCTION set_doc_number_trigger_func();
+        </sql>
+    </changeSet>
+</databaseChangeLog>

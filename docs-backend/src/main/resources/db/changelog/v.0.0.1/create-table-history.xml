@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="create-table-history" author="VurtsGD">
+        <comment>Создание таблицы истории документов</comment>
+        <createTable tableName="history" >
+            <column name="id" type="bigserial">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="document_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="initiator" type="varchar(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="action" type="varchar(10)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="changed_at" type="timestamptz" defaultValueComputed="CURRENT_TIMESTAMP"/>
+            <column name="comment" type="text"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="history"
+                baseColumnNames="document_id"
+                constraintName="fk_history_document_id"
+                referencedTableName="documents"
+                referencedColumnNames="id"
+                onDelete="RESTRICT"
+                onUpdate="CASCADE"/>
+
+        <sql>
+            ALTER TABLE history
+                ADD CONSTRAINT chk_action_valid
+                    CHECK (action IN ('SUBMIT', 'APPROVE'));
+        </sql>
+
+    </changeSet>
+</databaseChangeLog>

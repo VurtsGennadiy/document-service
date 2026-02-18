@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:18
+    container_name: doc_service_postgres
+    ports:
+      - "5433:5432"
+    environment:
+      - POSTGRES_DB=documents_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - ./db-data:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -q -d $$POSTGRES_DB -U $$POSTGRES_USER
+      timeout: 5s
+      interval: 5s
+      retries: 10
