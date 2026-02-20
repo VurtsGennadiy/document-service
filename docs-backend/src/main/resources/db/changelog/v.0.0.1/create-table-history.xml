@@ -7,7 +7,7 @@
     <changeSet id="create-table-history" author="VurtsGD">
         <comment>Создание таблицы истории документов</comment>
         <createTable tableName="history" >
-            <column name="id" type="bigserial">
+            <column name="id" type="bigint">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="document_id" type="bigint">
@@ -32,11 +32,15 @@
                 onDelete="RESTRICT"
                 onUpdate="CASCADE"/>
 
+        <createSequence
+                sequenceName="history_id_seq"
+                startValue="1"
+                incrementBy="50"/>
+
         <sql>
             ALTER TABLE history
                 ADD CONSTRAINT chk_action_valid
                     CHECK (action IN ('SUBMIT', 'APPROVE'));
         </sql>
-
     </changeSet>
 </databaseChangeLog>

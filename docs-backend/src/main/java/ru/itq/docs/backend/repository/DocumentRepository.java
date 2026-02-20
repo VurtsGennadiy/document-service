@@ -1,7 +1,22 @@
 package ru.itq.docs.backend.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.NativeQuery;
+import org.springframework.data.repository.query.Param;
 import ru.itq.docs.backend.entity.Document;
+import ru.itq.docs.backend.entity.DocumentStatusView;
+
+import java.util.List;
 
 public interface DocumentRepository extends JpaRepository<Document, Long> {
+    List<DocumentStatusView> findByIdIn(List<Long> ids);
+
+    @Modifying
+    @NativeQuery("""
+            UPDATE documents
+            SET status = :status
+            WHERE id IN :ids
+            RETURNING id""")
+    List<Long> updateStatus(@Param("ids") List<Long> ids, @Param("status") String status);
 }
