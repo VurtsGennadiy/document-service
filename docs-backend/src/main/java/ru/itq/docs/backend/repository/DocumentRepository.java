@@ -1,5 +1,8 @@
 package ru.itq.docs.backend.repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.NativeQuery;
@@ -19,4 +22,8 @@ public interface DocumentRepository extends JpaRepository<Document, Long> {
             WHERE id IN :ids
             RETURNING id""")
     List<Long> updateStatus(@Param("ids") List<Long> ids, @Param("status") String status);
+
+    Page<Document> findByIdIn(List<Long> ids, Pageable pageable);
+
+    Page<Document> findAll(Specification<Document> specification, Pageable pageable);
 }

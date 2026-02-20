@@ -15,9 +15,9 @@ spring:
 
   jpa:
     hibernate.ddl-auto: none
-    show-sql: true
     properties:
       hibernate:
+        timezone.default_storage: NORMALIZE
         order_inserts: true
         generate_statistics: true
         jdbc:

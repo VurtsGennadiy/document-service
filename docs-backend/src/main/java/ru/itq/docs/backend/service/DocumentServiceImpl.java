@@ -2,14 +2,14 @@ package ru.itq.docs.backend.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ru.itq.docs.backend.dto.DocumentCreateRequest;
-import ru.itq.docs.backend.dto.DocumentDto;
-import ru.itq.docs.backend.dto.DocumentUpdateStatusRequest;
-import ru.itq.docs.backend.dto.HistorySaveRequest;
+import ru.itq.docs.backend.dto.*;
 import ru.itq.docs.backend.entity.*;
+import ru.itq.docs.backend.exception.ItemNotFoundException;
 import ru.itq.docs.backend.repository.DocumentRepository;
+import ru.itq.docs.backend.repository.DocumentSpecifications;
 import ru.itq.docs.backend.util.mapper.DocumentMapper;
 
 import java.util.*;
@@ -23,7 +23,6 @@ public class DocumentServiceImpl implements DocumentService {
     private final DocumentRepository repository;
     private final HistoryService historyService;
     private final DocumentMapper mapper;
-
 
     @Override
     @Transactional
@@ -80,5 +79,48 @@ public class DocumentServiceImpl implements DocumentService {
                 .build();
         historyService.saveHistory(historySaveRequest);
         return result;
+    }
+
+    /**
+     * Получить один документ по id вместе с его историей
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public DocumentWithHistoryDto getDocument(Long documentId) {
+        log.debug("Получить документ id = {} с историей", documentId);
+
+        Document document = repository.findById(documentId)
+                .orElseThrow(() -> new ItemNotFoundException("Документ id = " + documentId + " не существует"));
+        List<HistoryDto> history = historyService.getHistory(documentId);
+
+        return mapper.documentWithHistory(document, history);
+    }
+
+    /**
+     * Получить список документов по id.
+     * Поддерживается сортировка и пагинация.
+     * @param param параметры сортировки и пагинации
+     * @return отсортированный список документов
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<DocumentDto> getDocuments(DocumentSearchParam param) {
+        log.debug("Получить список документов {}", param);
+        Page<Document> page = repository.findByIdIn(param.getIds(), param.getPageable());
+        return page.stream().map(mapper::toDto).toList();
+    }
+
+    /**
+     * Поиск документов по условиям фильтрации.
+     * Поддерживается сортировка и пагинация.
+     * @param param параметры фильтрации, сортировки и пагинации.
+     * @return отсортированный список документов.
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<DocumentDto> findDocuments(DocumentSearchParam param) {
+        log.debug("Поиск документов {}", param);
+        Page<Document> page = repository.findAll(DocumentSpecifications.documentSearchSpec(param), param.getPageable());
+        return page.stream().map(mapper::toDto).toList();
     }
 }

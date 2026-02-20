@@ -8,6 +8,7 @@ import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 @Slf4j
@@ -46,6 +47,20 @@ public class ControllerAdvice {
         String message = exception.getLocalizedMessage();
         log.warn("Invalid request, missing request header: {}", message);
         return new ErrorResponse(400, message);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse methodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex) {
+        log.warn("Invalid request, invalid request param: {}", ex.getName());
+        return new ErrorResponse(400, "Некорректное значение параметра " + ex.getName());
+    }
+
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ExceptionHandler
+    public ErrorResponse notFoundException(ItemNotFoundException exception) {
+        log.warn("Invalid request, item not found: {}", exception.getMessage());
+        return new ErrorResponse(404, exception.getMessage());
     }
 
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
