@@ -22,9 +22,4 @@ public class DocumentCreateRequest {
     @Size(max = 50)
     @Schema(description = "название документа", example = "Акт выполненных работ")
     String name;
-
-    @NotBlank
-    @Size(max = 50)
-    @Schema(description = "имя автора документа", example = "Иванов Иван")
-    String author;
 }

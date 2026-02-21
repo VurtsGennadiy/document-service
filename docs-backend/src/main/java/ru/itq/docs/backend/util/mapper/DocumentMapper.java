@@ -17,7 +17,7 @@ public interface DocumentMapper {
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "created", ignore = true)
     @Mapping(target = "updated", ignore = true)
-    Document toDocument(DocumentCreateRequest request);
+    Document toDocument(DocumentCreateRequest request, String author);
 
     DocumentWithHistoryDto documentWithHistory(Document document, List<HistoryDto> history);
 }

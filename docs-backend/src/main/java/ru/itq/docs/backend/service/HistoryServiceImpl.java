@@ -11,10 +11,8 @@ import ru.itq.docs.backend.entity.HistoryEntry;
 import ru.itq.docs.backend.repository.HistoryRepository;
 import ru.itq.docs.backend.util.mapper.HistoryMapper;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -27,29 +25,24 @@ public class HistoryServiceImpl implements HistoryService {
     /**
      * Сохранение действий с документами в историю.
      * Данный метод не изменяет статус документа.
-     * Метод должен вызываться только в рамках существующей транзакции из DocumentService
      */
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public void saveHistory(HistorySaveRequest request) {
-        List<Long> documentsIds = request.getDocumentsIds();
-        log.debug("Запрос на сохранение в историю документов новых записей: " +
-                        "количество {}, действие {}, инициатор \"{}\", комментарий \"{}\"",
-                documentsIds.size(), request.getAction(), request.getUsername(), request.getComment());
+        Long documentId = request.getDocumentId();
+        log.debug("Запрос на сохранение истории документа: id = {}, действие {}, инициатор \"{}\", комментарий \"{}\"",
+                documentId, request.getAction(), request.getUsername(), request.getComment());
 
-        List<HistoryEntry> entries = new ArrayList<>(documentsIds.size());
-        documentsIds.forEach(documentId -> {
-            entries.add(HistoryEntry.builder()
-                    .documentId(documentId)
-                    .action(request.getAction())
-                    .initiator(request.getUsername())
-                    .comment(request.getComment())
-                    .build());
-        });
-        repository.saveAll(entries);
-        log.info("В историю документов сохранены новые записи: " +
-                        "количество {}, действие {}, инициатор \"{}\", комментарий \"{}\"",
-                documentsIds.size(), request.getAction(), request.getUsername(), request.getComment());
+        HistoryEntry entry = HistoryEntry.builder()
+                .documentId(documentId)
+                .action(request.getAction())
+                .initiator(request.getUsername())
+                .comment(request.getComment())
+                .build();
+        repository.save(entry);
+
+        log.info("Сохранена запись в историю документов: id = {}, действие {}, инициатор \"{}\", комментарий \"{}\"",
+                documentId, request.getAction(), request.getUsername(), request.getComment());
     }
 
     @Override
@@ -70,10 +63,10 @@ public class HistoryServiceImpl implements HistoryService {
         log.debug("Найдено {} записей истории {} документов", history.size(), documentsIds.size());
         return history.stream()
                 .collect(Collectors.groupingBy(
-                        HistoryEntry::getId,
-                        Collectors.mapping(
-                                mapper::toDto,
-                                Collectors.toList())
+                                HistoryEntry::getId,
+                                Collectors.mapping(
+                                        mapper::toDto,
+                                        Collectors.toList())
                         )
                 );
     }

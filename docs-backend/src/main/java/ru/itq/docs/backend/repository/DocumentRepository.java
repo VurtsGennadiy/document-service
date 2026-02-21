@@ -23,6 +23,13 @@ public interface DocumentRepository extends JpaRepository<Document, Long> {
             RETURNING id""")
     List<Long> updateStatus(@Param("ids") List<Long> ids, @Param("status") String status);
 
+    @Modifying
+    @NativeQuery("""
+            UPDATE documents
+            SET status = :status
+            WHERE id = :id""")
+    int updateStatus(@Param("id") Long id, @Param("status") String status);
+
     Page<Document> findByIdIn(List<Long> ids, Pageable pageable);
 
     Page<Document> findAll(Specification<Document> specification, Pageable pageable);

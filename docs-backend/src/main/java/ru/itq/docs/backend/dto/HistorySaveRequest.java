@@ -6,7 +6,6 @@ import lombok.Data;
 import lombok.experimental.FieldDefaults;
 import ru.itq.docs.backend.entity.DocumentAction;
 
-import java.util.List;
 
 /**
  * Запрос на добавление действия с документами в историю
@@ -15,7 +14,7 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Builder
 public class HistorySaveRequest {
-    List<Long> documentsIds;
+    Long documentId;
     DocumentAction action;
     String username;
     String comment;

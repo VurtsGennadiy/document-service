@@ -39,7 +39,7 @@ logging:
     ru.itq.docs.backend: debug
     org.springframework.transaction: DEBUG
     org.springframework.orm.jpa: DEBUG
-    #org.springframework.transaction.interceptor: TRACE
+    org.springframework.transaction.interceptor: TRACE
 
     org.hibernate.SQL: DEBUG # SQL запросы
     #org.hibernate.orm.jdbc.bind: TRACE # параметры SQL запросов

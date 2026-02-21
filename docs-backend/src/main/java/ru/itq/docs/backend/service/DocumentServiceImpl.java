@@ -23,13 +23,14 @@ public class DocumentServiceImpl implements DocumentService {
     private final DocumentRepository repository;
     private final HistoryService historyService;
     private final DocumentMapper mapper;
+    private final DocumentProcessor documentProcessor;
 
     @Override
     @Transactional
-    public DocumentDto createDocument(DocumentCreateRequest request) {
+    public DocumentDto createDocument(DocumentCreateRequest request, String username) {
         log.debug("Запрос на создание документа: {}", request);
 
-        Document document = mapper.toDocument(request);
+        Document document = mapper.toDocument(request, username);
         document = repository.save(document);
         DocumentDto dto = mapper.toDto(document);
 
@@ -37,11 +38,18 @@ public class DocumentServiceImpl implements DocumentService {
         return dto;
     }
 
+    /**
+     * Согласование пачки документов.
+     * Обработка каждого документа осуществляется атомарно.
+     * @param request запрос на согласование, содержит список идентификаторов документов, а также общий комментарий для всех.
+     * @param username имя пользователя, запросившего согласование.
+     * @return {@code Map<Long, DocumentSubmitStatus>} результат выполнения для каждого документа.
+     */
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public Map<Long, DocumentSubmitStatus> submitDocuments(DocumentUpdateStatusRequest request, String username) {
         List<Long> requestIds = new ArrayList<>(request.getDocumentsIds());
-        log.debug("Запрос отправки на согласование документов: {}", requestIds);
+        log.debug("Запрос согласования документов: {}", requestIds);
 
         Map<Long, DocumentStatusView> docs = repository.findByIdIn(requestIds).stream()
                 .collect(Collectors.toMap(DocumentStatusView::getId, Function.identity()));
@@ -53,31 +61,72 @@ public class DocumentServiceImpl implements DocumentService {
             DocumentStatusView doc = docs.get(id);
             if (doc == null) {
                 result.put(id, DocumentSubmitStatus.NOT_FOUND);
-            } else if (DocumentStatus.APPROVED.equals(doc.getStatus())
-                    || DocumentStatus.SUBMITTED.equals(doc.getStatus())) {
+                log.info("Документ id = {} не найден, согласование невозможно", id);
+            } else if (!DocumentStatus.DRAFT.equals(doc.getStatus())) {
                 result.put(id, DocumentSubmitStatus.CONFLICT);
+                log.info("Документ id = {} не в статусе DRAFT, согласование невозможно", id);
             } else {
                 docsForUpdate.add(id);
+                log.info("Документ id = {} отправлен на согласование", id);
             }
         });
 
-        List<Long> updatedDocs = repository.updateStatus(docsForUpdate, DocumentStatus.SUBMITTED.name());
-        updatedDocs.forEach(updatedDoc -> result.put(updatedDoc, DocumentSubmitStatus.SUCCESS));
-        if (updatedDocs.size() != docsForUpdate.size()) {
-            Set<Long> docsForUpdateSet = new HashSet<>(docsForUpdate);
-            Set<Long> updatedDocsSet = new HashSet<>(updatedDocs);
-            docsForUpdateSet.removeAll(updatedDocsSet);
-            docsForUpdateSet.forEach(notUpdatedDoc -> result.put(notUpdatedDoc, DocumentSubmitStatus.CONFLICT));
+        for (Long documentId : docsForUpdate) {
+            try {
+                DocumentSubmitStatus status = documentProcessor.submitDocument(documentId, request.getComment(), username);
+                result.put(documentId, status);
+            } catch (Exception e) {
+                result.put(documentId, DocumentSubmitStatus.CONFLICT);
+                log.error("Ошибка согласования документа", e);
+            }
         }
 
-        log.info("Отправлены на согласование документы в количестве {}", updatedDocs.size());
-        HistorySaveRequest historySaveRequest = HistorySaveRequest.builder()
-                .documentsIds(updatedDocs)
-                .action(DocumentAction.SUBMIT)
-                .username(username)
-                .comment(request.getComment())
-                .build();
-        historyService.saveHistory(historySaveRequest);
+        return result;
+    }
+
+    /**
+     * Утверждение пачки документов.
+     * Обработка каждого документа осуществляется атомарно.
+     * @param request запрос на утверждение, содержит список идентификаторов документов, а также общий комментарий для всех.
+     * @param username имя пользователя, запросившего утверждение.
+     * @return {@code Map<Long, DocumentApproveStatus>} результат выполнения для каждого документа.
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, DocumentApproveStatus> approveDocuments(DocumentUpdateStatusRequest request, String username) {
+        List<Long> requestIds = new ArrayList<>(request.getDocumentsIds());
+        log.debug("Запрос утверждения документов: {}", requestIds);
+
+        Map<Long, DocumentStatusView> docs = repository.findByIdIn(requestIds).stream()
+                .collect(Collectors.toMap(DocumentStatusView::getId, Function.identity()));
+
+        Map<Long, DocumentApproveStatus> result = new HashMap<>(requestIds.size());
+        List<Long> docsForUpdate = new ArrayList<>(requestIds.size());
+
+        requestIds.forEach(id -> {
+            DocumentStatusView doc = docs.get(id);
+            if (doc == null) {
+                result.put(id, DocumentApproveStatus.NOT_FOUND);
+                log.info("Документ id = {} не найден, утверждение невозможно", id);
+            } else if (!DocumentStatus.SUBMITTED.equals(doc.getStatus())) {
+                result.put(id, DocumentApproveStatus.CONFLICT);
+                log.info("Документ id = {} не в статусе SUBMITTED, утверждение невозможно", id);
+            } else {
+                docsForUpdate.add(id);
+                log.info("Документ id = {} отправлен на утверждение", id);
+            }
+        });
+
+        for (Long documentId : docsForUpdate) {
+            try {
+                DocumentApproveStatus status = documentProcessor.approveDocument(documentId, request.getComment(), username);
+                result.put(documentId, status);
+            } catch (Exception e) {
+                result.put(documentId, DocumentApproveStatus.REGISTRY_ERROR);
+                log.error("Ошибка утверждения документа", e);
+            }
+        }
+
         return result;
     }
 

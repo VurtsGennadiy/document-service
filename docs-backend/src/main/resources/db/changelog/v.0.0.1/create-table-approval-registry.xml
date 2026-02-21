@@ -7,12 +7,13 @@
     <changeSet id="create-table-approval-registry" author="VurtsGD">
         <comment>Создание таблицы Реестр утверждений</comment>
         <createTable tableName="approval_registry">
-            <column name="id" type="bigserial">
+            <column name="id" type="bigint">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="document_id" type="bigint">
-                <constraints nullable="false"/>
+                <constraints nullable="false" unique="true"/>
             </column>
+            <column name="created_at" type="timestamptz" defaultValueComputed="CURRENT_TIMESTAMP"/>
         </createTable>
 
         <addForeignKeyConstraint
@@ -23,5 +24,10 @@
                 referencedColumnNames="id"
                 onDelete="RESTRICT"
                 onUpdate="CASCADE"/>
+
+        <createSequence
+                sequenceName="registry_id_seq"
+                startValue="1"
+                incrementBy="50"/>
     </changeSet>
 </databaseChangeLog>

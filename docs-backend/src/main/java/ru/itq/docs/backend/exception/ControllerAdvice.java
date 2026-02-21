@@ -2,6 +2,7 @@ package ru.itq.docs.backend.exception;
 
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
@@ -51,9 +52,9 @@ public class ControllerAdvice {
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse methodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex) {
-        log.warn("Invalid request, invalid request param: {}", ex.getName());
-        return new ErrorResponse(400, "Некорректное значение параметра " + ex.getName());
+    public ErrorResponse methodArgumentTypeMismatchException(MethodArgumentTypeMismatchException exception) {
+        log.warn("Invalid request, invalid request param: {}", exception.getName());
+        return new ErrorResponse(400, "Некорректное значение параметра " + exception.getName());
     }
 
     @ResponseStatus(HttpStatus.NOT_FOUND)
@@ -61,6 +62,17 @@ public class ControllerAdvice {
     public ErrorResponse notFoundException(ItemNotFoundException exception) {
         log.warn("Invalid request, item not found: {}", exception.getMessage());
         return new ErrorResponse(404, exception.getMessage());
+    }
+
+    @ResponseStatus(HttpStatus.CONFLICT)
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ErrorResponse dataIntegrityViolationException(DataIntegrityViolationException exception) {
+        String usermessage = "Нарушение уникальности или целостности данных";
+        if (exception.getMessage().contains("documents_number_key")) {
+            usermessage = "Документ с указанным номером уже существует";
+        }
+        log.error("Invalid request, data integrity violation", exception);
+        return new ErrorResponse(409, usermessage);
     }
 
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
