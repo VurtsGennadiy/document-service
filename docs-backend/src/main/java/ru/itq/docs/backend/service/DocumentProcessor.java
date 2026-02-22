@@ -63,7 +63,7 @@ public class DocumentProcessor {
      * @param username имя пользователя запросившего утверждение.
      * @return успешный статус выполнения операции.
      */
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    @Transactional
     public DocumentApproveStatus approveDocument(Long documentId, String comment, String username) {
         log.debug("Запрос на утверждение документа id = {}, пользователь \"{}\", комментарий \"{} \"",
                 documentId, username, comment);
@@ -75,8 +75,8 @@ public class DocumentProcessor {
                 .action(DocumentAction.APPROVE)
                 .username(username)
                 .build();
+        registryService.save(documentId);
         historyService.saveHistory(historySaveRequest);
-        registryService.insert(documentId);
 
         log.info("Утвержден документ id = {}, пользователь \"{}\", комментарий \"{} \"",
                 documentId, username, comment);

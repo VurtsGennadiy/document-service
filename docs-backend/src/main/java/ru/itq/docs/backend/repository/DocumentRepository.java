@@ -30,7 +30,11 @@ public interface DocumentRepository extends JpaRepository<Document, Long> {
             WHERE id = :id""")
     int updateStatus(@Param("id") Long id, @Param("status") String status);
 
+    int deleteAllByIdIn(List<Long> documentsIds);
+
     Page<Document> findByIdIn(List<Long> ids, Pageable pageable);
 
     Page<Document> findAll(Specification<Document> specification, Pageable pageable);
+
+    List<Document> findAllByNameIs(String name);
 }

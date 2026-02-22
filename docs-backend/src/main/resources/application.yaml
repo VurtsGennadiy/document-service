@@ -19,7 +19,7 @@ spring:
       hibernate:
         timezone.default_storage: NORMALIZE
         order_inserts: true
-        generate_statistics: true
+        generate_statistics: false
         jdbc:
           batch_size: 50
         format_sql: true
@@ -37,9 +37,9 @@ springdoc:
 logging:
   level:
     ru.itq.docs.backend: debug
-    org.springframework.transaction: DEBUG
-    org.springframework.orm.jpa: DEBUG
-    org.springframework.transaction.interceptor: TRACE
+    #org.springframework.transaction: DEBUG
+    #org.springframework.orm.jpa: DEBUG
+    #org.springframework.transaction.interceptor: TRACE
 
-    org.hibernate.SQL: DEBUG # SQL запросы
+    #org.hibernate.SQL: DEBUG # SQL запросы
     #org.hibernate.orm.jdbc.bind: TRACE # параметры SQL запросов

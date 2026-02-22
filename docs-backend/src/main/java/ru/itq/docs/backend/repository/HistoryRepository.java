@@ -9,4 +9,6 @@ public interface HistoryRepository extends JpaRepository<HistoryEntry, Long> {
     List<HistoryEntry> findByDocumentId(Long documentId);
 
     List<HistoryEntry> findByDocumentIdIn(List<Long> documentsIds);
+
+    int deleteAllByDocumentIdIn(List<Long> documentsIds);
 }
