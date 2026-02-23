@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/documents")
+@RequestMapping("/document")
 @RequiredArgsConstructor
 @Validated
 @Tag(name = "Управление документами")
