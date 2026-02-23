@@ -41,7 +41,7 @@ public class HistoryServiceImpl implements HistoryService {
                 .build();
         repository.save(entry);
 
-        log.info("Сохранена запись в историю документов: id = {}, действие {}, инициатор \"{}\", комментарий \"{}\"",
+        log.debug("Сохранена запись в историю документов: id = {}, действие {}, инициатор \"{}\", комментарий \"{}\"",
                 documentId, request.getAction(), request.getUsername(), request.getComment());
     }
 

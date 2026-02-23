@@ -6,14 +6,23 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.NativeQuery;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import ru.itq.docs.backend.entity.Document;
+import ru.itq.docs.backend.entity.DocumentStatus;
 import ru.itq.docs.backend.entity.DocumentStatusView;
 
 import java.util.List;
 
 public interface DocumentRepository extends JpaRepository<Document, Long> {
     List<DocumentStatusView> findByIdIn(List<Long> ids);
+
+    @Query("""
+            SELECT d.id from Document as d
+            WHERE d.status = :status""")
+    List<Long> findByStatusEquals(DocumentStatus status, Pageable pageable);
+
+    Long countAllByStatus(DocumentStatus status);
 
     @Modifying
     @NativeQuery("""

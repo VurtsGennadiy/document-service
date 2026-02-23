@@ -48,7 +48,7 @@ public class DocumentProcessor {
                 .build();
         historyService.saveHistory(historySaveRequest);
 
-        log.info("Согласован документ id = {}, пользователь \"{}\", комментарий \"{} \"",
+        log.info("Документ id = {} согласован, пользователь \"{}\", комментарий \"{} \"",
                 documentId, username, comment);
         return DocumentSubmitStatus.SUCCESS;
     }
@@ -78,7 +78,7 @@ public class DocumentProcessor {
         registryService.save(documentId);
         historyService.saveHistory(historySaveRequest);
 
-        log.info("Утвержден документ id = {}, пользователь \"{}\", комментарий \"{} \"",
+        log.info("Документ id = {} утверждён, пользователь \"{}\", комментарий \"{} \"",
                 documentId, username, comment);
         return DocumentApproveStatus.SUCCESS;
     }

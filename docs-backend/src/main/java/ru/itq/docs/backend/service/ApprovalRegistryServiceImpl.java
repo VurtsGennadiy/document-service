@@ -29,7 +29,7 @@ public class ApprovalRegistryServiceImpl implements ApprovalRegistryService {
     public void save(Long documentsId) {
         log.debug("Запрос на сохранение документа id = {} в реестр утверждений", documentsId);
         repository.saveAndFlush(new RegistryEntry(documentsId));
-        log.info("В реестр утверждений сохранен документ id = {}", documentsId);
+        log.info("Документ id = {} сохранён в реестр утверждений", documentsId);
     }
 
     /**
