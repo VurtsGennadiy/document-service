@@ -8,6 +8,8 @@ import java.util.List;
 public interface HistoryRepository extends JpaRepository<HistoryEntry, Long> {
     List<HistoryEntry> findByDocumentId(Long documentId);
 
+    int countByDocumentId(Long documentId);
+
     List<HistoryEntry> findByDocumentIdIn(List<Long> documentsIds);
 
     int deleteAllByDocumentIdIn(List<Long> documentsIds);

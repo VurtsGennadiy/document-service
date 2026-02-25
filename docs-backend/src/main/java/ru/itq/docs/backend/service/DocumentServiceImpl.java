@@ -46,7 +46,6 @@ public class DocumentServiceImpl implements DocumentService {
      * @return {@code Map<Long, DocumentSubmitStatus>} результат выполнения для каждого документа.
      */
     @Override
-    @Transactional
     public Map<Long, DocumentSubmitStatus> submitDocuments(DocumentUpdateStatusRequest request, String username) {
         List<Long> requestIds = new ArrayList<>(request.getDocumentsIds());
         log.debug("Запрос согласования документов: {}", requestIds);
@@ -92,7 +91,6 @@ public class DocumentServiceImpl implements DocumentService {
      * @return {@code Map<Long, DocumentApproveStatus>} результат выполнения для каждого документа.
      */
     @Override
-    @Transactional
     public Map<Long, DocumentApproveStatus> approveDocuments(DocumentUpdateStatusRequest request, String username) {
         List<Long> requestIds = new ArrayList<>(request.getDocumentsIds());
         log.debug("Запрос утверждения документов: {}", requestIds);

@@ -13,6 +13,9 @@ import java.time.ZonedDateTime;
 @Schema(description = "Информация о документе")
 public class DocumentDto {
 
+    @Schema(description = "идентификатор", example = "1")
+    Long id;
+
     @Schema(description = "название", example = "Акт выполненных работ")
     String name;
 

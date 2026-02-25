@@ -13,6 +13,10 @@ import java.util.List;
 @Data
 @Schema(description = "Информация о документе вместе с историей")
 public class DocumentWithHistoryDto {
+
+    @Schema(description = "идентификатор", example = "1")
+    Long id;
+
     @Schema(description = "название", example = "Акт выполненных работ")
     String name;
 

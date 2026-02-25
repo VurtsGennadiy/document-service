@@ -10,6 +10,8 @@ import java.time.ZonedDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class DocumentDto {
 
+    Long id;
+
     String name;
 
     String number;

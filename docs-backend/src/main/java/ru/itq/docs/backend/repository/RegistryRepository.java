@@ -8,5 +8,7 @@ import java.util.List;
 public interface RegistryRepository extends JpaRepository<RegistryEntry, Long> {
     List<RegistryEntry> findAllByDocumentId(Long documentId);
 
+    int countByDocumentId(Long documentId);
+
     int deleteAllByDocumentIdIn(List<Long> documentsIds);
 }
