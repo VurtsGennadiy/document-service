@@ -9,8 +9,8 @@
             <column name="id" type="bigserial">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="number" type="varchar(13)">
-                <constraints unique="true"/>
+            <column name="number" type="varchar(20)">
+                <constraints unique="true" nullable="false"/>
             </column>
             <column name="author" type="varchar(50)">
                 <constraints nullable="false"/>
@@ -30,6 +30,11 @@
             ADD CONSTRAINT chk_status_valid
             CHECK (status IN ('DRAFT', 'SUBMITTED', 'APPROVED'));
         </sql>
+
+        <createIndex indexName="idx_documents_created_at"
+                     tableName="documents">
+            <column name="created_at" />
+        </createIndex>
     </changeSet>
 
     <changeSet id="create-before-updated_at-trigger" author="VurtsGD">

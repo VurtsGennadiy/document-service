@@ -36,7 +36,7 @@ public class DocumentProcessor {
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public DocumentSubmitStatus submitDocument(Long documentId, String comment, String username) {
-        log.debug("Запрос на согласование документа id = {}, пользователь \"{}\", комментарий \"{} \"",
+        log.debug("Запрос на согласование документа id = {}, пользователь \"{}\", комментарий \"{}\"",
                 documentId, username, comment);
 
         documentRepository.updateStatus(documentId, DocumentStatus.SUBMITTED.name());
@@ -48,7 +48,7 @@ public class DocumentProcessor {
                 .build();
         historyService.saveHistory(historySaveRequest);
 
-        log.info("Документ id = {} согласован, пользователь \"{}\", комментарий \"{} \"",
+        log.info("Документ id = {} согласован, пользователь \"{}\", комментарий \"{}\"",
                 documentId, username, comment);
         return DocumentSubmitStatus.SUCCESS;
     }
@@ -65,7 +65,7 @@ public class DocumentProcessor {
      */
     @Transactional
     public DocumentApproveStatus approveDocument(Long documentId, String comment, String username) {
-        log.debug("Запрос на утверждение документа id = {}, пользователь \"{}\", комментарий \"{} \"",
+        log.debug("Запрос на утверждение документа id = {}, пользователь \"{}\", комментарий \"{}\"",
                 documentId, username, comment);
 
         documentRepository.updateStatus(documentId, DocumentStatus.APPROVED.name());
@@ -78,7 +78,7 @@ public class DocumentProcessor {
         registryService.save(documentId);
         historyService.saveHistory(historySaveRequest);
 
-        log.info("Документ id = {} утверждён, пользователь \"{}\", комментарий \"{} \"",
+        log.info("Документ id = {} утверждён, пользователь \"{}\", комментарий \"{}\"",
                 documentId, username, comment);
         return DocumentApproveStatus.SUCCESS;
     }

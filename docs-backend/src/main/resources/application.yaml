@@ -41,6 +41,8 @@ springdoc:
     show-common-extensions: true # отображение ограничений @Min @Max и тп.
 
 logging:
+  file:
+    name: logs/${spring.application.name}.log
   level:
     ru.itq.docs.backend: info
     #org.springframework.transaction: DEBUG

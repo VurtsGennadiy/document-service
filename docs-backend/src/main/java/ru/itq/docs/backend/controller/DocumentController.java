@@ -24,9 +24,7 @@ import ru.itq.docs.backend.entity.DocumentSubmitStatus;
 import ru.itq.docs.backend.exception.ErrorResponse;
 import ru.itq.docs.backend.service.DocumentService;
 
-
 import java.time.LocalDateTime;
-import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -65,7 +63,8 @@ public class DocumentController {
         @Parameter(name = USERNAME_HEADER, description = "Имя пользователя", in = ParameterIn.HEADER)
     },
     responses = {
-        @ApiResponse(responseCode = "200"),
+        @ApiResponse(responseCode = "200",
+            content = @Content(examples = {@ExampleObject(value = "{\"1\": \"SUCCESS\", \"2\": \"NOT_FOUND\", \"3\": \"CONFLICT\"}")})),
         @ApiResponse(responseCode = "400", description = "Некорректные параметры запроса",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class),
             examples = {
@@ -181,21 +180,22 @@ public class DocumentController {
     }
 
     @Operation(summary = "Отправить документы на утверждение",
-            parameters = {
-                    @Parameter(name = USERNAME_HEADER, description = "Имя пользователя", in = ParameterIn.HEADER)
-            },
-            responses = {
-                    @ApiResponse(responseCode = "200"),
-                    @ApiResponse(responseCode = "400", description = "Некорректные параметры запроса",
-                            content = @Content(schema = @Schema(implementation = ErrorResponse.class),
-                                    examples = {
-                                            @ExampleObject(name = "Некорректный размер списка идентификаторов",
-                                                    value = "{ \"status\": 400, \"message\": \"Поле documentsIds размер должен находиться в диапазоне от 1 до 1000.\" }"),
-                                            @ExampleObject(name = "Отсутствует заголовок авторизации",
-                                                    value = "{ \"status\": 400, \"message\": \"Required request header 'X_Username' for method parameter type String is not present\" }")}))
-            },
-            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
-                    description = "Список идентификаторов документов, которые необходимо отправить на утверждение. От 1 до 1000 элементов."))
+    parameters = {
+        @Parameter(name = USERNAME_HEADER, description = "Имя пользователя", in = ParameterIn.HEADER)
+    },
+    responses = {
+        @ApiResponse(responseCode = "200",
+            content = @Content(examples = {@ExampleObject(value = "{\"1\": \"SUCCESS\", \"2\": \"NOT_FOUND\", \"3\": \"CONFLICT\", \"4\": \"REGISTRY_ERROR\"}")})),
+        @ApiResponse(responseCode = "400", description = "Некорректные параметры запроса",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class),
+                examples = {
+                    @ExampleObject(name = "Некорректный размер списка идентификаторов",
+                            value = "{ \"status\": 400, \"message\": \"Поле documentsIds размер должен находиться в диапазоне от 1 до 1000.\" }"),
+                    @ExampleObject(name = "Отсутствует заголовок авторизации",
+                            value = "{ \"status\": 400, \"message\": \"Required request header 'X_Username' for method parameter type String is not present\" }")}))
+    },
+    requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+            description = "Список идентификаторов документов, которые необходимо отправить на утверждение. От 1 до 1000 элементов."))
     @PatchMapping("/approve")
     public Map<Long, DocumentApproveStatus> approveDocuments(@RequestBody @Valid DocumentUpdateStatusRequest request,
                                                              @RequestHeader(USERNAME_HEADER) @NotBlank String username) {

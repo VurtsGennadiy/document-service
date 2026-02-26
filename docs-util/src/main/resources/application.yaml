@@ -1,5 +1,9 @@
 server.port: 8081
 
+spring:
+  application:
+    name: docs-util
+
 util:
   http:
     backend-url: http://localhost:8080
@@ -7,3 +11,7 @@ util:
     target-generate: 100 # количество документов для генерации
     name: generation_util_doc # название генерируемых документов
     username: generation_util # имя автора генерируемых документов
+
+logging:
+  file:
+    name: logs/${spring.application.name}.log
